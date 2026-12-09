@@ -1,0 +1,27 @@
+# training output
+logs/
+outputs/
+runs/
+*.pt
+*.onnx
+*.mp4
+
+# generated robot USD (rebuild with scripts/convert_walker_e.ps1)
+source/walker_e_lab/src/walker_e_lab/assets/data/
+
+# python
+__pycache__/
+*.egg-info/
+build/
+.venv/
+.pytest_cache/
+
+# editors
+.vscode/
+.idea/
+pyrightconfig.json
+
+# GPU/Kit runtime dumps written to the working directory
+*.elf
+*.nv-gpudmp
+*.dmp
