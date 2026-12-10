@@ -64,7 +64,8 @@ WALKER_E_CFG = ArticulationCfg(
         ],
     ),
     init_state=ArticulationCfg.InitialStateCfg(
-        pos=(0.0, 0.0, 1.0),
+        # feet just touch the ground in the default crouch (measured: pelvis ~0.89 m); a higher spawn drops the robot
+        pos=(0.0, 0.0, 0.9),
         joint_pos={
             "hip_pitch_.*_joint": -0.5,
             "knee_pitch_.*_joint": 1.0,
@@ -103,9 +104,10 @@ WALKER_E_CFG = ArticulationCfg(
         "feet": ImplicitActuatorCfg(
             joint_names_expr=["ankle_pitch_.*_joint", "ankle_roll_.*_joint"],
             effort_limit_sim={"ankle_pitch_.*_joint": 55.0, "ankle_roll_.*_joint": 30.0},
-            velocity_limit_sim={"ankle_pitch_.*_joint": 12.8, "ankle_roll_.*_joint": 7.8},
-            stiffness={"ankle_pitch_.*_joint": 30.0, "ankle_roll_.*_joint": 16.8},
-            damping={"ankle_pitch_.*_joint": 2.5, "ankle_roll_.*_joint": 1.4},
+            # TienKung-Lab's real-robot values (30 / 16.8) let the ankles give way under the body's lean
+            # (sim check: ankle_pitch sagged 0.6 rad before the robot tipped). Stiffer ankles make balancing easier.
+            stiffness={"ankle_pitch_.*_joint": 100.0, "ankle_roll_.*_joint": 50.0},
+            damping={"ankle_pitch_.*_joint": 4.0, "ankle_roll_.*_joint": 2.5},
         ),
         "waist": ImplicitActuatorCfg(
             joint_names_expr=["body_yaw_joint"],

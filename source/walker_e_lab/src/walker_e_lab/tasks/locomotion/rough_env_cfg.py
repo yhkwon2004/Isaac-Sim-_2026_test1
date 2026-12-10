@@ -27,6 +27,8 @@ class WalkerERewards(RewardsCfg):
     """Reward terms for Walker E."""
 
     termination_penalty = RewTerm(func=mdp.is_terminated, weight=-200.0)
+    # without a per-step bonus for staying up, the policy learned to end episodes early
+    alive = RewTerm(func=mdp.is_alive, weight=0.5)
     lin_vel_z_l2 = None
     track_lin_vel_xy_exp = RewTerm(
         func=mdp.track_lin_vel_xy_yaw_frame_exp,
@@ -93,6 +95,8 @@ class WalkerERoughEnvCfg(LocomotionVelocityRoughEnvCfg):
 
         # scene
         self.scene.robot = replace(WALKER_E_CFG, prim_path="{ENV_REGEX_NS}/Robot")
+        # 0.5 rad per unit action made early random actions buckle the robot within ~0.5 s
+        self.actions.joint_pos.scale = 0.25
         self.scene.height_scanner.prim_path = "{ENV_REGEX_NS}/Robot/" + BASE
         # commands
         self.commands.base_velocity.vel_yaw_success_threshold = 0.8
