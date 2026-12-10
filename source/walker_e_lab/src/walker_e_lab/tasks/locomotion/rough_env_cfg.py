@@ -5,6 +5,7 @@ with body names, rewards and command ranges adapted to Walker E.
 """
 
 from isaaclab.managers import RewardTermCfg as RewTerm
+from isaaclab.managers import TerminationTermCfg as DoneTerm
 from isaaclab.managers import SceneEntityCfg
 from isaaclab.utils import configclass, replace
 
@@ -16,6 +17,9 @@ from walker_e_lab.assets import WALKER_E_CFG
 FEET = "ankle_roll_.*_link"
 TORSO = "waist_yaw_link"
 BASE = "pelvis"
+NON_FOOT_BODIES = [BASE, TORSO, "hip_.*_link", "knee_.*_link", "shoulder_.*_link", "elbow_.*_link", "wrist_.*_link"]
+# the pelvis stands at ~0.9-1.0 m; below this the robot is sitting, kneeling or falling
+MIN_PELVIS_HEIGHT = 0.6
 
 
 @configclass
@@ -102,8 +106,14 @@ class WalkerERoughEnvCfg(LocomotionVelocityRoughEnvCfg):
         self.rewards.dof_torques_l2.weight = 0.0
         self.rewards.action_rate_l2.weight = -0.005
         self.rewards.dof_acc_l2.weight = -1.25e-7
-        # terminations: falling over = pelvis or torso touches the ground
-        self.terminations.base_contact.params["sensor_cfg"].body_names = [BASE, TORSO]
+        # terminations: anything but the feet touching the ground counts as a fall.
+        # (With only pelvis/torso contact the first policy learned to sit on the floor and "survive".)
+        self.terminations.base_contact.params["sensor_cfg"].body_names = NON_FOOT_BODIES
+        # backup checks that do not depend on contact detection: pelvis too low or body tipped over
+        self.terminations.base_height = DoneTerm(
+            func=mdp.root_height_below_minimum, params={"minimum_height": MIN_PELVIS_HEIGHT}
+        )
+        self.terminations.bad_orientation = DoneTerm(func=mdp.bad_orientation, params={"limit_angle": 1.0})
         # events
         self.events.add_base_mass.params["asset_cfg"].body_names = TORSO
         self.events.reset_robot_joints.params["position_range"] = (1.0, 1.0)
