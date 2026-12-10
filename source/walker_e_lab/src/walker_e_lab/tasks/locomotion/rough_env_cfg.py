@@ -14,11 +14,13 @@ from isaaclab_tasks.core.velocity.velocity_env_cfg import LocomotionVelocityRoug
 
 from walker_e_lab.assets import WALKER_E_CFG
 
+from . import mdp as walker_mdp
+
 FEET = "ankle_roll_.*_link"
 TORSO = "waist_yaw_link"
 BASE = "pelvis"
 NON_FOOT_BODIES = [BASE, TORSO, "hip_.*_link", "knee_.*_link", "shoulder_.*_link", "elbow_.*_link", "wrist_.*_link"]
-# the pelvis stands at ~0.9-1.0 m; below this the robot is sitting, kneeling or falling
+# the pelvis stands ~0.9 m above the ground beneath it; below this the robot is sitting, kneeling or falling
 MIN_PELVIS_HEIGHT = 0.6
 
 
@@ -116,7 +118,7 @@ class WalkerERoughEnvCfg(LocomotionVelocityRoughEnvCfg):
         self.terminations.base_contact.params["sensor_cfg"].body_names = NON_FOOT_BODIES
         # backup checks that do not depend on contact detection: pelvis too low or body tipped over
         self.terminations.base_height = DoneTerm(
-            func=mdp.root_height_below_minimum, params={"minimum_height": MIN_PELVIS_HEIGHT}
+            func=walker_mdp.root_height_above_terrain_below, params={"minimum_height": MIN_PELVIS_HEIGHT}
         )
         self.terminations.bad_orientation = DoneTerm(func=mdp.bad_orientation, params={"limit_angle": 1.0})
         # events
