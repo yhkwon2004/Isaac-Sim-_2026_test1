@@ -97,7 +97,8 @@ class WalkerERoughEnvCfg(LocomotionVelocityRoughEnvCfg):
         self.scene.robot = replace(WALKER_E_CFG, prim_path="{ENV_REGEX_NS}/Robot")
         # 0.5 rad per unit action made early random actions buckle the robot within ~0.5 s
         self.actions.joint_pos.scale = 0.25
-        self.scene.height_scanner.prim_path = "{ENV_REGEX_NS}/Robot/" + BASE
+        # the URDF importer puts every link under a "Geometry" scope (Robot/Geometry/pelvis)
+        self.scene.height_scanner.prim_path = "{ENV_REGEX_NS}/Robot/Geometry/" + BASE
         # commands
         self.commands.base_velocity.vel_yaw_success_threshold = 0.8
         self.commands.base_velocity.marker_pos_offset = (0.0, 0.0, 1.0)
