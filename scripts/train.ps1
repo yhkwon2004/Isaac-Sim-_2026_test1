@@ -13,7 +13,8 @@ param(
 . "$PSScriptRoot\..\setup\env.ps1"
 $a = @('train', '--rl_library', 'rsl_rl', '--task', $Task, '--num_envs', $NumEnvs)
 if ($MaxIterations -gt 0) { $a += @('--max_iterations', $MaxIterations) }
-if ($Headless) { $a += '--headless' } else { $a += @('--viz', 'kit') }
+# Isaac Lab 3.0 runs headless when no visualizer is given (there is no --headless flag)
+if (-not $Headless) { $a += @('--viz', 'kit') }
 if ($Resume) { $a += '--resume' }
 $a += 'physics=isaacsim_physx'
 
